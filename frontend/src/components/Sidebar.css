@@ -1,0 +1,65 @@
+.sidebar {
+    width: 250px;
+    height: calc(100vh - 80px);
+    /* Adjust based on navbar height */
+    position: fixed;
+    top: 80px;
+    left: 0;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+
+.sidebar-link:hover {
+    background: rgba(var(--primary-rgb), 0.1);
+    color: var(--primary-color);
+}
+
+.sidebar-link.active {
+    background: #4f46e5;
+    /* Fallback */
+    background: var(--primary-color);
+    color: white;
+    box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
+}
+
+/* Adjust dashboard container when sidebar is present */
+.dashboard-container.with-sidebar {
+    margin-left: 250px;
+    width: calc(100% - 250px);
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .dashboard-container.with-sidebar {
+        margin-left: 0;
+        width: 100%;
+    }
+}
