@@ -37,22 +37,34 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         jwt = authHeader.substring(7);
-        userEmail = jwtService.extractUsername(jwt);
-        String role = jwtService.extractRole(jwt);
+        if (jwt.isBlank()) {
+            filterChain.doFilter(request, response);
+            return;
+        }
 
-        if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            // In a full implementation, you'd load UserDetails from DB here to verify
-            // validity (e.g. not blocked)
-            // For simplicity/performance, we verify the token signature
-            if (jwtService.isTokenValid(jwt, userEmail)) {
+        try {
+            userEmail = jwtService.extractUsername(jwt);
+            String role = jwtService.extractRole(jwt);
 
-                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        userEmail,
-                        null,
-                        Collections.singleton(new SimpleGrantedAuthority("ROLE_" + role)));
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+            if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                // In a full implementation, you'd load UserDetails from DB here to verify
+                // validity (e.g. not blocked)
+                // For simplicity/performance, we verify the token signature
+                if (jwtService.isTokenValid(jwt, userEmail)) {
+
+                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                            userEmail,
+                            null,
+                            Collections.singleton(new SimpleGrantedAuthority("ROLE_" + role)));
+                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                }
             }
+        } catch (Exception e) {
+            // Log the error if needed, but don't fail the request yet.
+            // Let it proceed; if authentication was required, the dispatcher or security
+            // chain will catch it.
+            // This prevents crashes on malformed tokens for public endpoints.
         }
         filterChain.doFilter(request, response);
     }
