@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, HardHat, Wrench, Calendar, PlusCircle } from 'lucide-react';
+import { LayoutDashboard, Users, HardHat, Wrench, Calendar, PlusCircle, MessageSquare } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const Sidebar = () => {
@@ -25,6 +25,7 @@ const Sidebar = () => {
         links = [
             { path: '/provider', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
             { path: '/provider/bookings', label: 'Bookings', icon: <Calendar size={20} /> },
+            { path: '/provider/reviews', label: 'Reviews', icon: <MessageSquare size={20} /> },
         ];
     }
 

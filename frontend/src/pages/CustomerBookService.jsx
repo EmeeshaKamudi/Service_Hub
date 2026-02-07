@@ -4,6 +4,7 @@ import axios from 'axios';
 import '../components/Dashboard.css';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { Star, Search } from 'lucide-react';
 
 const CustomerBookService = () => {
     const [services, setServices] = useState([]);
@@ -13,6 +14,7 @@ const CustomerBookService = () => {
     const [showModal, setShowModal] = useState(false);
     const [selectedProvider, setSelectedProvider] = useState(null);
     const [bookingData, setBookingData] = useState({ date: '', description: '' });
+    const [searchQuery, setSearchQuery] = useState('');
     const { user } = useAuth();
     const navigate = useNavigate();
 
@@ -24,19 +26,37 @@ const CustomerBookService = () => {
 
             // 2. Fetch Providers (Only Approved)
             const providersRes = await axios.get('http://localhost:8080/providers');
-            setProviders(providersRes.data.filter(p => p.adminApproved)); // Ensure we only show approved
+            const approvedProviders = providersRes.data.filter(p => p.adminApproved);
 
-            // 3. Fetch Customers to find "Me"
-            // In a better design, /me endpoint should return ID.
+            // 3. Fetch Ratings for each provider
+            const providersWithRatings = await Promise.all(approvedProviders.map(async (provider) => {
+                try {
+                    const reviewRes = await axios.get(`http://localhost:8080/reviews/provider/${provider.id}`);
+                    const reviews = reviewRes.data;
+                    const avgRating = reviews.length > 0
+                        ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+                        : null;
+                    return { ...provider, rating: avgRating, reviewCount: reviews.length };
+                } catch (err) {
+                    console.error(`Failed to fetch reviews for provider ${provider.id}`, err);
+                    return { ...provider, rating: null, reviewCount: 0 };
+                }
+            }));
+
+            setProviders(providersWithRatings);
+
+            // 4. Fetch Customers to find "Me"
             const customersRes = await axios.get('http://localhost:8080/customers');
             setCustomers(customersRes.data);
         };
         fetchData();
     }, []);
 
-    const filteredProviders = selectedCategory === 'All'
-        ? providers
-        : providers.filter(p => p.category === selectedCategory);
+    const filteredProviders = providers.filter(p => {
+        const matchesCategory = selectedCategory === 'All' || p.category === selectedCategory;
+        const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchesCategory && matchesSearch;
+    });
 
     const handleBookClick = (provider) => {
         setSelectedProvider(provider);
@@ -84,6 +104,17 @@ const CustomerBookService = () => {
     return (
         <DashboardLayout title="Book a Service" showSidebar={true}>
             <div className="glass-panel" style={{ padding: '1.5rem', marginBottom: '2rem' }}>
+                <div style={{ position: 'relative', marginBottom: '1.5rem' }}>
+                    <Search size={20} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} />
+                    <input
+                        type="text"
+                        placeholder="Search provider by name..."
+                        className="input-field"
+                        style={{ width: '100%', paddingLeft: '3rem' }}
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
                 <h3>Select Category</h3>
                 <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginTop: '1rem' }}>
                     <button
@@ -119,6 +150,17 @@ const CustomerBookService = () => {
                     <div key={provider.id} className="stat-card glass-panel" style={{ flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                         <div>
                             <h3>{provider.name}</h3>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
+                                <Star size={16} fill={provider.rating ? "#fbbf24" : "none"} stroke={provider.rating ? "#fbbf24" : "var(--text-secondary)"} />
+                                <span style={{ fontWeight: 'bold', color: 'var(--text-primary)' }}>
+                                    {provider.rating || 'New'}
+                                </span>
+                                {provider.rating && (
+                                    <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                                        ({provider.reviewCount})
+                                    </span>
+                                )}
+                            </div>
                             <p style={{ color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>{provider.category}</p>
                             <div className="badge badge-info" style={{ display: 'inline-block', marginBottom: '0.5rem' }}>
                                 {provider.experienceYears} Years Exp.

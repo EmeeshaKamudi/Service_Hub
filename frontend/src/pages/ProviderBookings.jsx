@@ -67,7 +67,8 @@ const ProviderBookings = () => {
         try {
             await axios.put(`http://localhost:8080/bookings/${selectedBooking.id}`, {
                 ...selectedBooking,
-                price: parseFloat(price)
+                price: parseFloat(price),
+                status: 'IN_PROGRESS'
             });
             alert('Price assigned successfully!');
             setShowPriceModal(false);

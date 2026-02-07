@@ -79,8 +79,8 @@ const AdminDashboard = () => {
                         <HardHat size={24} />
                     </div>
                     <div className="stat-info">
-                        <h3 style={{ fontSize: '1.5rem', marginBottom: '0' }}>{stats.providers}</h3>
-                        <p style={{ margin: '0' }}>Service Providers</p>
+                        <h3>Service Providers</h3>
+                        <p className="stat-value">{stats.providers}</p>
                     </div>
                 </div>
                 <div className="stat-card glass-panel" style={{ padding: '1rem' }}>
@@ -88,8 +88,8 @@ const AdminDashboard = () => {
                         <Users size={24} />
                     </div>
                     <div className="stat-info">
-                        <h3 style={{ fontSize: '1.5rem', marginBottom: '0' }}>{stats.customers}</h3>
-                        <p style={{ margin: '0' }}>Customers</p>
+                        <h3>Customers</h3>
+                        <p className="stat-value">{stats.customers}</p>
                     </div>
                 </div>
             </div>

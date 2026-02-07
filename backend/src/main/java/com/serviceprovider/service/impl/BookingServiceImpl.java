@@ -73,7 +73,10 @@ public class BookingServiceImpl implements BookingService {
 
         // Calculate statistics
         int totalBookings = providerBookings.size();
-        int pendingBookings = (int) providerBookings.stream().filter(b -> b.getStatus() == BookingStatus.PENDING)
+        // Treat IN_PROGRESS as Pending/Active for reporting purposes given the workflow
+        // change
+        int pendingBookings = (int) providerBookings.stream()
+                .filter(b -> b.getStatus() == BookingStatus.PENDING || b.getStatus() == BookingStatus.IN_PROGRESS)
                 .count();
         int confirmedBookings = (int) providerBookings.stream().filter(b -> b.getStatus() == BookingStatus.CONFIRMED)
                 .count();

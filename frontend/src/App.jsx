@@ -12,6 +12,8 @@ import CustomerBookService from './pages/CustomerBookService';
 import ProviderDashboard from './pages/ProviderDashboard';
 import ProviderBookings from './pages/ProviderBookings';
 
+import ProviderReviews from './pages/ProviderReviews';
+
 const PrivateRoute = ({ children, roles }) => {
   const { user, loading } = useAuth();
 
@@ -73,6 +75,11 @@ function App() {
             <Route path="/provider/bookings" element={
               <PrivateRoute roles={['SERVICE_PROVIDER']}>
                 <ProviderBookings />
+              </PrivateRoute>
+            } />
+            <Route path="/provider/reviews" element={
+              <PrivateRoute roles={['SERVICE_PROVIDER']}>
+                <ProviderReviews />
               </PrivateRoute>
             } />
 

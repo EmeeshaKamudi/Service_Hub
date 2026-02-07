@@ -3,7 +3,7 @@ import DashboardLayout from '../components/DashboardLayout';
 import axios from 'axios';
 import '../components/Dashboard.css';
 import { useAuth } from '../context/AuthContext';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, Star, MessageSquare } from 'lucide-react';
 
 const CustomerDashboard = () => {
     const [bookings, setBookings] = useState([]);
@@ -14,23 +14,40 @@ const CustomerDashboard = () => {
     const [paymentMethod, setPaymentMethod] = useState('Credit Card');
     const { user } = useAuth();
 
+    // Review State
+    const [reviews, setReviews] = useState([]);
+    const [showReviewModal, setShowReviewModal] = useState(false);
+    const [reviewRating, setReviewRating] = useState(5);
+    const [reviewComment, setReviewComment] = useState('');
+    const [currentCustomer, setCurrentCustomer] = useState(null);
+
     useEffect(() => {
-        fetchBookings();
+        fetchData();
     }, []);
 
-    const fetchBookings = async () => {
+    const fetchData = async () => {
         try {
             // Get all customers to find current customer
             const customersRes = await axios.get('http://localhost:8080/customers');
             setCustomers(customersRes.data);
 
-            const currentCustomer = customersRes.data.find(c => c.email === user.username);
+            const foundCustomer = customersRes.data.find(c => c.email === user.username);
+            setCurrentCustomer(foundCustomer);
 
-            if (currentCustomer) {
+            if (foundCustomer) {
                 // Get all bookings and filter by current customer
                 const bookingsRes = await axios.get('http://localhost:8080/bookings');
-                const myBookings = bookingsRes.data.filter(b => b.customer?.id === currentCustomer.id);
+                const myBookings = bookingsRes.data.filter(b => b.customer?.id === foundCustomer.id);
                 setBookings(myBookings);
+
+                // Fetch existing reviews
+                try {
+                    const reviewsRes = await axios.get(`http://localhost:8080/reviews/customer/${foundCustomer.id}`);
+                    setReviews(reviewsRes.data);
+                } catch (reviewErr) {
+                    console.error("Error fetching reviews:", reviewErr);
+                    setReviews([]);
+                }
             }
 
             setLoading(false);
@@ -58,7 +75,7 @@ const CustomerDashboard = () => {
             });
 
             alert('Booking rejected successfully.');
-            fetchBookings();
+            fetchData();
         } catch (err) {
             console.error(err);
             alert('Failed to reject booking. Please try again.');
@@ -84,7 +101,7 @@ const CustomerDashboard = () => {
 
             alert('Payment successful!');
             setShowPaymentModal(false);
-            fetchBookings();
+            fetchData();
         } catch (err) {
             console.error('Payment error:', err);
             if (err.response) {
@@ -106,14 +123,44 @@ const CustomerDashboard = () => {
             });
 
             alert('Booking marked as completed!');
-            fetchBookings();
+            fetchData();
         } catch (err) {
             console.error('Error completing booking:', err);
             alert('Failed to mark booking as completed. Please try again.');
         }
     };
 
-    const pendingPayment = bookings.filter(b => b.status === 'PENDING' && b.price);
+    // Review Handlers
+    const handleReviewClick = (booking) => {
+        setSelectedBooking(booking);
+        setReviewRating(5);
+        setReviewComment('');
+        setShowReviewModal(true);
+    };
+
+    const handleReviewSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            await axios.post('http://localhost:8080/reviews', {
+                bookingId: selectedBooking.id,
+                rating: reviewRating,
+                comment: reviewComment
+            });
+
+            alert('Review submitted successfully!');
+            setShowReviewModal(false);
+            fetchData(); // Refresh reviews
+        } catch (err) {
+            console.error('Error submitting review:', err);
+            alert('Failed to submit review. Please try again.');
+        }
+    };
+
+    const hasReview = (bookingId) => {
+        return reviews.some(r => r.booking?.id === bookingId);
+    };
+
+    const pendingPayment = bookings.filter(b => b.status === 'IN_PROGRESS' && b.price);
     const confirmedBookings = bookings.filter(b => b.status === 'CONFIRMED');
     const cancelledBookings = bookings.filter(b => b.status === 'CANCELLED');
     const completedBookings = bookings.filter(b => b.status === 'COMPLETED');
@@ -271,9 +318,27 @@ const CustomerDashboard = () => {
                                             </button>
                                         )}
                                         {booking.status === 'COMPLETED' && (
-                                            <span style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                                                ✓ Completed
-                                            </span>
+                                            hasReview(booking.id) ? (
+                                                <span style={{ color: '#fbbf24', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                                    <Star size={18} fill="#fbbf24" /> Rated
+                                                </span>
+                                            ) : (
+                                                <button
+                                                    className="btn-secondary"
+                                                    onClick={() => handleReviewClick(booking)}
+                                                    style={{
+                                                        padding: '0.5rem 1rem',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        gap: '0.5rem',
+                                                        border: '1px solid var(--accent-color)',
+                                                        color: 'var(--accent-color)',
+                                                        background: 'transparent'
+                                                    }}
+                                                >
+                                                    <MessageSquare size={16} /> Write Review
+                                                </button>
+                                            )
                                         )}
                                         {(booking.status === 'PENDING' || booking.status === 'CANCELLED') && (
                                             <span style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
@@ -351,6 +416,77 @@ const CustomerDashboard = () => {
                                     className="btn-secondary full-width"
                                     style={{ padding: '0.75rem', border: '1px solid var(--border-color)' }}
                                     onClick={() => setShowPaymentModal(false)}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Review Modal */}
+            {showReviewModal && (
+                <div style={{
+                    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+                    background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
+                }}>
+                    <div className="glass-panel" style={{
+                        padding: '2rem',
+                        width: '90%',
+                        maxWidth: '500px',
+                        backgroundColor: 'var(--bg-card)',
+                        boxShadow: '0 10px 25px rgba(0,0,0,0.2)',
+                        border: '1px solid var(--border-color)'
+                    }}>
+                        <h3 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>Write a Review</h3>
+                        <p style={{ marginBottom: '1rem', color: 'var(--text-secondary)' }}>
+                            Share your experience with <strong>{selectedBooking?.serviceProvider?.name}</strong>.
+                        </p>
+
+                        <form onSubmit={handleReviewSubmit}>
+                            <div className="form-group" style={{ marginBottom: '1.5rem' }}>
+                                <label style={{ fontWeight: '500', marginBottom: '0.5rem', display: 'block' }}>
+                                    Rating
+                                </label>
+                                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <Star
+                                            key={star}
+                                            size={32}
+                                            fill={star <= reviewRating ? "#fbbf24" : "none"}
+                                            stroke={star <= reviewRating ? "#fbbf24" : "var(--text-secondary)"}
+                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => setReviewRating(star)}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="form-group">
+                                <label style={{ fontWeight: '500', marginBottom: '0.5rem', display: 'block' }}>
+                                    Comment
+                                </label>
+                                <textarea
+                                    className="input-field"
+                                    style={{ width: '100%', padding: '0.75rem', minHeight: '100px', resize: 'vertical' }}
+                                    value={reviewComment}
+                                    onChange={e => setReviewComment(e.target.value)}
+                                    placeholder="Tell us about your experience..."
+                                    required
+                                />
+                            </div>
+
+                            <div style={{ display: 'flex', gap: '1rem', marginTop: '2rem' }}>
+                                <button type="submit" className="btn-primary full-width" style={{ padding: '0.75rem' }}>
+                                    Submit Review
+                                </button>
+                                <button
+                                    type="button"
+                                    className="btn-secondary full-width"
+                                    style={{ padding: '0.75rem', border: '1px solid var(--border-color)' }}
+                                    onClick={() => setShowReviewModal(false)}
                                 >
                                     Cancel
                                 </button>
