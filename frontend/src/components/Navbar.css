@@ -2,65 +2,89 @@
     position: sticky;
     top: 1rem;
     z-index: 100;
-    margin: 1rem;
-    padding: 0.75rem 0;
+    margin: 1rem 1.5rem;
+    padding: 0;
+    border-radius: 1rem;
+    transition: all 0.3s ease;
 }
 
 .navbar-content {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 1rem 1.5rem;
 }
 
 .navbar-logo {
     font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--accent-color);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent-color), #a855f7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
     cursor: pointer;
+    letter-spacing: -0.02em;
 }
 
 .navbar-actions {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 1.25rem;
 }
 
 .theme-toggle {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.5rem;
-    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
     color: var(--text-primary);
-    transition: background-color 0.2s;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid transparent;
 }
 
 .theme-toggle:hover {
     background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--accent-color);
+    transform: rotate(15deg);
 }
 
 .user-menu {
     display: flex;
     align-items: center;
     gap: 1rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--border-color);
 }
 
 .user-role-badge {
     font-size: 0.75rem;
-    padding: 0.25rem 0.5rem;
-    border-radius: 1rem;
-    background-color: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    text-transform: capitalize;
+    padding: 0.35rem 0.75rem;
+    border-radius: 9999px;
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--accent-color);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 0.05em;
 }
 
 .btn-icon {
     color: var(--text-secondary);
-    transition: color 0.2s;
+    transition: all 0.2s;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
 }
 
 .btn-icon:hover {
     color: var(--danger);
+    background-color: rgba(239, 68, 68, 0.1);
 }
 
 .auth-buttons {
@@ -70,9 +94,13 @@
 
 .btn-text {
     color: var(--text-primary);
-    font-weight: 500;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
 }
 
 .btn-text:hover {
     color: var(--accent-color);
+    background-color: rgba(99, 102, 241, 0.1);
 }

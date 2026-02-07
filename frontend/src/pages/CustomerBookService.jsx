@@ -87,18 +87,26 @@ const CustomerBookService = () => {
                 <h3>Select Category</h3>
                 <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginTop: '1rem' }}>
                     <button
-                        className={`btn-secondary ${selectedCategory === 'All' ? 'active-filter' : ''}`}
+                        className="btn-secondary"
                         onClick={() => setSelectedCategory('All')}
-                        style={selectedCategory === 'All' ? { background: 'var(--primary-color)', color: 'white' } : {}}
+                        style={selectedCategory === 'All' ? {
+                            background: 'var(--accent-color)',
+                            color: 'white',
+                            border: '1px solid var(--accent-color)'
+                        } : {}}
                     >
                         All
                     </button>
                     {services.map(s => (
                         <button
                             key={s.id}
-                            className={`btn-secondary ${selectedCategory === s.serviceName ? 'active-filter' : ''}`}
+                            className="btn-secondary"
                             onClick={() => setSelectedCategory(s.serviceName)}
-                            style={selectedCategory === s.serviceName ? { background: 'var(--primary-color)', color: 'white' } : {}}
+                            style={selectedCategory === s.serviceName ? {
+                                background: 'var(--accent-color)',
+                                color: 'white',
+                                border: '1px solid var(--accent-color)'
+                            } : {}}
                         >
                             {s.serviceName}
                         </button>

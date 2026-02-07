@@ -1,14 +1,27 @@
 .sidebar {
-    width: 250px;
-    height: calc(100vh - 80px);
-    /* Adjust based on navbar height */
+    width: 260px;
+    height: calc(100vh - 7.5rem);
+    /* Space for Navbar + Margins */
     position: fixed;
-    top: 80px;
-    left: 0;
-    padding: 1rem;
+    top: 6.5rem;
+    /* Navbar (approx 5rem) + 1.5rem spacing */
+    left: 1.5rem;
+    /* Align with Navbar left margin */
+    padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    z-index: 100;
+    z-index: 90;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: var(--bg-card);
+    /* Ensure it has background if simple glass effect fails */
+    border-radius: 1rem;
+    /* Match Navbar border radius */
+
+    /* Glassmorphism for sidebar if not already inherited from glass-panel class in JSX */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-lg);
 }
 
 .sidebar nav {
@@ -20,38 +33,53 @@
 .sidebar-link {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    border-radius: 8px;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
+    border-radius: 0.75rem;
     text-decoration: none;
-    color: var(--text-primary);
-    transition: all 0.3s ease;
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
 }
 
 .sidebar-link:hover {
-    background: rgba(var(--primary-rgb), 0.1);
-    color: var(--primary-color);
+    background: rgba(255, 255, 255, 0.05);
+    /* Slight white tint works on both themes */
+    color: var(--text-primary);
+    transform: translateX(4px);
 }
 
 .sidebar-link.active {
-    background: #4f46e5;
-    /* Fallback */
-    background: var(--primary-color);
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-hover) 100%);
     color: white;
-    box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
+    box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.3);
+}
+
+.sidebar-link.active svg {
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
 /* Adjust dashboard container when sidebar is present */
+/* Adjust dashboard container when sidebar is present */
 .dashboard-container.with-sidebar {
-    margin-left: 250px;
-    width: calc(100% - 250px);
-    max-width: 100%;
+    margin-left: 300px;
+    /* 260px (width) + 1.5rem (left) + extra gap */
+    width: calc(100% - 310px);
+    /* Adjust width to fit remaining space */
+    padding-top: 1rem;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .sidebar {
+        left: 0;
+        top: 80px;
+        height: calc(100vh - 80px);
+        border-radius: 0 1rem 1rem 0;
+        border-left: none;
         transform: translateX(-100%);
-        transition: transform 0.3s ease;
+        box-shadow: var(--shadow-xl);
     }
 
     .sidebar.open {
